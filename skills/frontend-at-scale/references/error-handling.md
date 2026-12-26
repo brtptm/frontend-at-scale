@@ -28,6 +28,14 @@ code "handled" it.
    confirmed" when the outcome of a write is unknown: "failed" invites a second attempt.
 6. **Cancel requests the user has left,** so a late answer does not overwrite a newer
    screen.
+7. **A check that fails is not a "no".** When the app asks whether a feature is on or
+   whether the user may do something, three answers exist: yes, no and could not ask.
+   If the request fails and there is an earlier answer, keep using it: replacing an open
+   page with an error on a background recheck throws away unsaved work in a dialog. If
+   there never was an answer, show "could not check" with a retry, and hide the menu
+   entry. Never show "turned off" or "not allowed" for a request that merely failed. The
+   server still refuses the calls if the feature really is off. Use one rule for the menu,
+   the page and the header, read from one shared gate: two copies drift apart.
 
 ## Refusals and sessions
 
@@ -66,6 +74,8 @@ code "handled" it.
 
 - Tests for each state: loading, empty, error, refused, and a background refresh that
   fails while data is shown.
+- For each on/off or permission check: a test that a failed first check shows the retry
+  and not the page, and a test that a failed recheck keeps the page and an open dialog.
 - A guard proxy in browser testing that returns 503, 403 and slow answers on purpose (see
   [testing.md](testing.md)).
 - A lint rule for empty blocks, and a rule check for raw error text in customer screens.
