@@ -98,6 +98,11 @@ The usual offenders, in the order they are found:
   mount and window focus; data that must be fresh says so.
 - **One cache entry per fact.** Two query keys for the same data fetch it twice and can
   disagree.
+- **Never put the current time in a query key.** A key that holds "now", even rounded to
+  the minute, changes as time passes; the next render then drops the loaded rows and
+  fetches again. Key on what the user chose (the preset, or the explicit dates) and
+  resolve "the last 30 days" to real dates inside the query function, when the request
+  is sent. A refetch then moves the window forward, so new data still appears.
 - **Cancel what the user left.** Pass the abort signal to the request.
 - **Poll only while the thing being watched is on screen and unfinished.**
 
@@ -232,6 +237,7 @@ duplicated libraries, preloaded fonts. Say what is fine, so nobody "optimises" i
 - TanStack Router, preloading: <https://tanstack.com/router/latest/docs/framework/react/guide/preloading>
 - TanStack Router, data loading: <https://tanstack.com/router/latest/docs/framework/react/guide/data-loading>
 - TanStack Query, prefetching: <https://tanstack.com/query/latest/docs/framework/react/guides/prefetching>
+- TanStack Query, query keys: <https://tanstack.com/query/latest/docs/framework/react/guides/query-keys>
 - TanStack Query, paginated queries: <https://tanstack.com/query/latest/docs/framework/react/guides/paginated-queries>
 - TanStack Query, disabling queries (`isLoading` versus `isPending`): <https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries>
 - web-vitals library: <https://github.com/GoogleChrome/web-vitals>

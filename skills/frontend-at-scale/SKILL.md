@@ -50,7 +50,8 @@ is React-specific.
 10. **Every screen has a loader shaped like its content,** an empty state and an error
     state. No blank area, no jump when data arrives.
 11. **Tests assert behaviour:** what the user sees and what request is sent. A test that
-    cannot fail for a real reason is noise.
+    cannot fail for a real reason is noise. A fix ships with a test seen failing first,
+    and no test reads the real clock.
 12. **Every rule a tool can check is checked by a tool,** with a ratchet for old code.
     A rule that lives only in a document will be broken.
 

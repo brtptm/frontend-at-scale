@@ -37,6 +37,47 @@ and a large test count is not evidence of quality.
 6. **A security or access test must fail on the old code.** Put the old rule back, watch
    it go red, restore it. Test through the real calls, not only the helper.
 7. **Pin the time zone and locale** for date and money tests.
+8. **A fix ships with a test that was seen failing.** Write the test, run it against the
+   code before the fix and watch it go red, then apply the fix. A new test that also
+   passes on the old code proves nothing, however reasonable it reads. The same applies
+   to wiring: a test of a helper does not cover the one line that registers it. Delete
+   that line and check that something fails.
+
+## Time and timers
+
+Tests that read the real clock pass today and fail later, on every branch at once, with
+nothing in the diff to explain it.
+
+1. **Freeze the date in any test that shows relative time.** A fixture dated last week
+   reads "6 days ago" until the formatter's cut-off passes, and then reads as a full
+   date. One such test failed every build from the hour its fixture turned eight days
+   old. Fake only the date, set to just after the fixture, and leave real timers running
+   so `waitFor` and `findBy` still work:
+
+   ```ts
+   vi.useFakeTimers({ toFake: ['Date'] });
+   vi.setSystemTime(new Date('2030-01-02T10:05:00Z'));
+   // ... the test ...
+   vi.useRealTimers();
+   ```
+
+2. **Freeze the date when a value is derived from the clock twice.** A story that seeds
+   a cache under a key holding the current minute, and a view that builds the same key a
+   moment later, disagree when the minute changes between them. The test then fails about
+   once in several hundred runs, and a rerun hides it.
+3. **Find the time bombs before they go off.** Run the suite once with the system date
+   moved forward a month and once a year. Whatever fails will fail for real later.
+4. **Clear leftover timers when a test file ends.** A library timer (a toast's dismiss
+   delay, a debounce) is an ordinary runtime timer and survives the test environment. If
+   it fires after `window` is gone, the run fails with an unhandled error although every
+   test passed. In the shared setup file, record each `setTimeout` id and clear them all
+   in one `afterAll`. Clearing only at the end of the file leaves a test that waits for a
+   toast or a timer untouched.
+5. **Restore real timers in `afterEach` or `finally`,** so a failing test does not leave
+   a frozen clock for the rest of the file.
+6. **Treat a random failure as a defect with a cause.** Reproduce it on purpose (move
+   the clock across the boundary, slow the teardown) before fixing it, and put the
+   reproduction in the commit message. A rerun that goes green has fixed nothing.
 
 ## Where it lives
 
@@ -94,3 +135,5 @@ and a large test count is not evidence of quality.
 
 - Testing Library guiding principles: <https://testing-library.com/docs/guiding-principles>
 - Query priority: <https://testing-library.com/docs/queries/about/#priority>
+- Vitest, mocking timers and dates: <https://vitest.dev/guide/mocking#timers>
+- Vitest, `vi.setSystemTime`: <https://vitest.dev/api/vi.html#vi-setsystemtime>
